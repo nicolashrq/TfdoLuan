@@ -1,26 +1,25 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { ListApi, UserModel } from "@app/js/app.types";
+import { useContext } from "react";
+import { UserContext } from "../../providers/UserProvider/UserProvider";
+import Pagination from "../../components/Pagination/Pagination";
 
 export default function Users() {
+  const context = useContext(UserContext);
+  if (!context) return <p>Provider não encontrado</p>;
 
-    const [data, setData] = useState<ListApi<UserModel>>();
+  const { state } = context;
+  const { users, loading } = state;
 
-    useEffect(() => {
-        (async () => {
-            const { data } = await axios.get<ListApi<UserModel>>("http://localhost:8080/api/users");
+  if (loading) return <p>Carregando usuários...</p>;
 
-            setData(data);
-        })();
-    }, []);
+  return (
+    <div>
+      <ul>
+        {users.map((user) => (
+          <li key={user.id}>{user.name}</li>
+        ))}
+      </ul>
 
-    return (
-        <ul>
-            {data && data.rows.map((userModel) => {
-                return (
-                    <li>{userModel.name}</li>
-                )
-            })}
-        </ul>
-    )
+      <Pagination />
+    </div>
+  );
 }

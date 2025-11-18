@@ -1,28 +1,27 @@
-import { createRoot } from 'react-dom/client';
-import { ComponentType } from 'react';
+import { createRoot } from "react-dom/client";
+import { ComponentType } from "react";
 import '@app/css/app.css';
+import { UserProvider } from "./React/providers/UserProvider/UserProvider";
 
 (async () => {
+  const element = document.getElementById("app");
+  if (!element) return console.log("No app react wrapper");
 
-    console.log(import.meta.env);
-    const element = document.getElementById('app');
+  const componentName = element.dataset.component || "Users";
+  const key = `./React/Pages/${componentName}/${componentName}.tsx`;
+  const modules = import.meta.glob("./React/Pages/*/*.tsx");
+  const loader = modules[key];
+  if (!loader) throw new Error(`Componente não encontrado: ${key}`);
 
-    if (element === null) {
-        console.log("No app react wrapper");
-        return;
-    }
+  const mod = await loader() as any;
+  const Component = (mod.default ?? mod[componentName]) as ComponentType;
 
-    const componentName = element.dataset.component || "Users";
+  // Renderizando com UserProvider
+  const ComponentWithProvider = () => (
+    <UserProvider>
+      <Component />
+    </UserProvider>
+  );
 
-    const key = `./React/Pages/${componentName}/${componentName}.tsx`;
-
-    const modules = import.meta.glob('./React/Pages/*/*.tsx');
-
-    const loader = modules[key];
-
-    if (!loader) throw new Error(`Componente não encontrado: ${key}`);
-    const mod = await loader() as any;
-    const Component = (mod.default ?? mod[componentName]) as ComponentType;
-
-    createRoot(element).render(<Component />);
+  createRoot(element).render(<ComponentWithProvider />);
 })();
